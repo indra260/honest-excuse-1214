@@ -1,34 +1,31 @@
-"""The Honest Excuse: one line for the boss.
-
-A confession instead of an alibi. The easy ninety percent fell on
-Monday; the last tenth turned into a week-long negotiation with
-nobody but the speaker. Deadpan, specific, and the twist sits in
-the final clause where it belongs.
-"""
+"""The Honest Excuse: print one honest excuse for a missed deadline."""
 
 import os
 
 LINE = (
-    "I did the easy 90% on Monday and have spent the rest of the week "
-    "emotionally negotiating with the last 10%."
+    "I was waiting for your approval, then found your Tuesday thumbs-up "
+    "buried under 43 reactions to a photo of the office dog."
 )
 
 
 def main() -> None:
-    # Competition gate: UTF-8 text, 1-280 characters, not only white
-    # space. Assert it here so a bad edit fails loudly, not silently.
-    assert LINE.strip(), "entry must not be only white space"
-    assert 1 <= len(LINE) <= 280, "entry must be 1-280 characters"
-    assert "\n" not in LINE and "\r" not in LINE, "entry is one line"
-    LINE.encode("utf-8")  # raises if the line is not valid UTF-8 text
+    # Explicit raises (not assert) so the gate still holds under `python -O`.
+    if not LINE.strip():
+        raise ValueError("entry must not be only white space")
+    if not 1 <= len(LINE) <= 280:
+        raise ValueError("entry must be 1-280 characters")
+    if "\n" in LINE or "\r" in LINE:
+        raise ValueError("entry must be a single line")
+    LINE.encode("utf-8")
 
-    # The grader reads /output/entry.txt; MAKEFUN_OUTPUT_DIR lets a
-    # local run redirect the same file without touching the line.
-    # No trailing newline: exactly one line, byte for byte.
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as fh:
-        fh.write(LINE)
+    print(LINE)
+
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    if os.path.isdir(output_dir):
+        # newline="" keeps the file byte-identical on every platform.
+        entry_path = os.path.join(output_dir, "entry.txt")
+        with open(entry_path, "w", encoding="utf-8", newline="") as fh:
+            fh.write(LINE)
 
 
 if __name__ == "__main__":
